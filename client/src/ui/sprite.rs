@@ -62,10 +62,14 @@ pub fn sprite(props: &SpriteProps) -> Html {
 
     let t = use_translator();
     let data: &'static EntityData = props.entity_type.data();
-    let sprite = SPRITE_SHEET
-        .sprites
-        .get(props.entity_type.as_str())
-        .expect(&format!("should have sprite for {:?}", props.entity_type));
+    let key = props.entity_type.as_str();
+    let sprite = SPRITE_SHEET.sprites.get(key).unwrap_or_else(|| {
+        web_sys::console::warn_1(&format!("missing sprite entry for {}", key).into());
+        SPRITE_SHEET
+            .sprites
+            .get("Essex")
+            .expect("fallback sprite must exist")
+    });
     let title = props.title.clone().unwrap_or_else(|| {
         format!(
             "{} ({})",

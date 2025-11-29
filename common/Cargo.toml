@@ -17,5 +17,7 @@ serde_bytes = "0.11"
 strum = { version = "0.24.1", features = [ "derive" ] }
 
 [features]
+default = []
 server = [ "actix" ]
 js = []
+large-map = []

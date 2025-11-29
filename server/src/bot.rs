@@ -339,6 +339,7 @@ impl Bot {
                 // Upgrade, if possible.
                 if let Some(entity_type) = boat_type
                     .upgrade_options(update.score(), true)
+                    .filter(|entity_type| *entity_type != EntityType::Type212B)
                     .choose(&mut rng)
                 {
                     ret = Command::Upgrade(Upgrade { entity_type });
@@ -353,6 +354,7 @@ impl Bot {
             BotAction::Some(Command::Spawn(Spawn {
                 alias: Some(random_bot_name()),
                 entity_type: EntityType::spawn_options(0, true)
+                    .filter(|entity_type| *entity_type != EntityType::Type212B)
                     .choose(&mut rng)
                     .expect("there must be at least one entity type to spawn as"),
             }))

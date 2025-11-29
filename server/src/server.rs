@@ -18,13 +18,14 @@ use common::ticks::Ticks;
 use common::util::level_to_score;
 use common::MK48_CONSTANTS;
 use kodiak_server::log::{error, info};
-use kodiak_server::rand::{thread_rng, Rng};
+use kodiak_server::rand::{seq::SliceRandom, thread_rng, Rng};
 use kodiak_server::{
     map_ranges, ArenaContext, ArenaService, GameConstants, Player, PlayerAlias, PlayerId, Score,
     TeamId, TeamName,
 };
 use std::borrow::Cow;
 use std::cell::UnsafeCell;
+use std::cmp::Reverse;
 use std::ops::Deref;
 use std::sync::Arc;
 use std::time::Duration;
@@ -38,6 +39,13 @@ pub struct Server {
     /// update -> get_client_update.
     team_update: Option<(Arc<[TeamDto]>, Arc<[TeamId]>)>,
     free_points: u32,
+    bot_alliance: Option<BotAlliance>,
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        self.disband_bot_alliance();
+    }
 }
 
 /// Stores a player, and metadata related to it. Data stored here may only be accessed when processing,
@@ -54,6 +62,12 @@ pub struct PlayerExtension(pub UnsafeCell<EntityExtension>);
 /// This is sound because access is limited to when the entity is in scope.
 unsafe impl Send for PlayerExtension {}
 unsafe impl Sync for PlayerExtension {}
+
+#[derive(Clone)]
+struct BotAlliance {
+    team_id: TeamId,
+    members: Vec<PlayerId>,
+}
 
 impl ArenaService for Server {
     const GAME_CONSTANTS: &'static GameConstants = MK48_CONSTANTS;
@@ -86,6 +100,7 @@ impl ArenaService for Server {
             } else {
                 0
             },
+            bot_alliance: None,
         }
     }
 
@@ -248,6 +263,10 @@ impl ArenaService for Server {
             context.tally_victory(killer, dead)
         });
 
+        if self.counter.every(Ticks::from_whole_secs(30)) {
+            self.update_bot_alliance();
+        }
+
         // Needs to be called before clients receive updates, but after World::update.
         self.world.terrain.pre_update();
 
@@ -346,5 +365,111 @@ impl ArenaService for Server {
 
     fn world_size(&self) -> f32 {
         self.world.radius
+    }
+}
+
+impl Server {
+    fn update_bot_alliance(&mut self) {
+        let mut bot_scores = Vec::new();
+        for player in self.player.iter_borrow() {
+            if player.is_bot() && player.is_alive() && !player.flags.left_game {
+                bot_scores.push((player.player_id, player.score));
+            }
+        }
+
+        if bot_scores.len() < 2 {
+            self.disband_bot_alliance();
+            return;
+        }
+
+        bot_scores.sort_by_key(|(id, score)| (Reverse(*score), *id));
+        let candidate_cap = common::world::BOT_ALLIANCE_CANDIDATE_COUNT.max(2);
+        if bot_scores.len() > candidate_cap {
+            bot_scores.truncate(candidate_cap);
+        }
+
+        let mut rng = thread_rng();
+        bot_scores.shuffle(&mut rng);
+
+        let alliance_size = common::world::BOT_ALLIANCE_MEMBER_COUNT.min(bot_scores.len());
+        if alliance_size < 2 {
+            self.disband_bot_alliance();
+            return;
+        }
+
+        let mut selected_pairs: Vec<(PlayerId, u32)> =
+            bot_scores.into_iter().take(alliance_size).collect();
+        selected_pairs.sort_by_key(|(id, score)| (Reverse(*score), *id));
+        let members_by_score: Vec<PlayerId> = selected_pairs.iter().map(|(id, _)| *id).collect();
+
+        if members_by_score.len() < 2 {
+            self.disband_bot_alliance();
+            return;
+        }
+
+        let mut sorted_members = members_by_score.clone();
+        sorted_members.sort();
+
+        if let Some(alliance) = &self.bot_alliance {
+            if self.team.is_bot_alliance(alliance.team_id) && alliance.members == sorted_members {
+                return;
+            }
+        }
+
+        self.disband_bot_alliance();
+
+        if let Some(team_id) = self.form_bot_alliance(&members_by_score) {
+            self.bot_alliance = Some(BotAlliance {
+                team_id,
+                members: sorted_members,
+            });
+        }
+    }
+
+    fn form_bot_alliance(&mut self, members: &[PlayerId]) -> Option<TeamId> {
+        if members.len() < 2 {
+            return None;
+        }
+        let captain = members[0];
+        let team_name = TeamName::new_sanitized("Bot Alliance");
+        let team_id = self
+            .team
+            .force_create_team(captain, team_name, &self.player, true)?;
+
+        let mut added = vec![captain];
+        for &member in &members[1..] {
+            if self.team.force_add_member(team_id, member, &self.player) {
+                added.push(member);
+            }
+        }
+
+        if added.len() < 2 {
+            for member in added {
+                let _ = self.team.quit_team(member, &self.player);
+            }
+            return None;
+        }
+
+        info!(
+            "Formed bot alliance with {} bots (captain {:?})",
+            added.len(),
+            captain
+        );
+
+        Some(team_id)
+    }
+
+    fn disband_bot_alliance(&mut self) {
+        if let Some(alliance) = self.bot_alliance.take() {
+            if self.team.is_bot_alliance(alliance.team_id) {
+                info!(
+                    "Disbanding bot alliance with {} bots",
+                    alliance.members.len()
+                );
+                for member in alliance.members {
+                    let _ = self.team.quit_team(member, &self.player);
+                }
+            }
+        }
     }
 }

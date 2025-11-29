@@ -1038,17 +1038,20 @@ pub enum EntityType {
         label = "Type 055",
         link = "https://en.wikipedia.org/wiki/Type_055_destroyer"
     )]
-    #[entity(Boat, Destroyer, level = 7)]
+    #[entity(Boat, Destroyer, level = 9)]
     #[size(length = 180, width = 20, draft = 9.5, mast = 36.28)]
     #[props(speed = 15.434, stealth = 0.75)]
     #[sensors(radar, sonar, visual)]
-    #[armament(Yj18, forward = 41.4, side = 2, count = 4, symmetrical, vertical)]
+    #[armament(Yj21, forward = 41.4, side = 2, count = 4, symmetrical, vertical)]
     #[armament(_82R, forward = -39.8359, side = 8, angle = 90, symmetrical)]
     #[armament(_82R, forward = -40.4359, side = 8, angle = 90, symmetrical)]
     #[armament(_82R, forward = -41.0359, side = 8, angle = 90, symmetrical)]
     #[armament(Hq9, forward = 46.5, side = 2, symmetrical, vertical)]
     #[armament(Hq9, forward = -33.8354, side = 2, count = 2, symmetrical, vertical)]
     #[armament(Harbin, forward = -79.8795, external)]
+    #[armament(Harbin, forward = -79.8795, side = 4.5, symmetrical, external)]
+    #[armament(Tomahawk, forward = -46.9846, side = 4.45086, angle = 30, count = 2, symmetrical, hidden)]
+    #[armament(Tomahawk, forward = -40.0, side = 4.45086, angle = 30, count = 2, symmetrical, hidden)]
     #[turret(Hpj38, forward = 58.9931, fast, azimuth_b = 15)]
     #[exhaust(forward = -7.34, side = 1.45, symmetrical)]
     #[exhaust(forward = -17.34, side = 1.45, symmetrical)]
@@ -1065,9 +1068,76 @@ pub enum EntityType {
     #[armament(Dm2A4, forward = 24.15, side = 0.65, count = 2)]
     #[armament(Dm2A4, forward = 23.6, side = 1.65, count = 2)]
     #[armament(Idas, forward = 27, side = -0.367675, count = 4, vertical, hidden)]
-    #[armament(Tau2000, forward = 17.4621, side = 2.7, angle = 90, symmetrical, hidden)]
+    #[armament(
+        Tau2000,
+        forward = 17.4621,
+        side = 2.7,
+        angle = 90,
+        symmetrical,
+        hidden
+    )]
     #[armament(Tau2000, forward = -7.68335, side = 2.7, angle = 90, symmetrical, hidden)]
     Type212A,
+    #[info(
+        label = "Type 212B",
+        link = "https://en.wikipedia.org/wiki/Type_212A_submarine"
+    )]
+    #[entity(Boat, Submarine, level = 7)]
+    #[size(length = 190.0, width = 7.2734, draft = 6.4, mast = 7.97656)]
+    #[props(speed = 30.8667, depth = 300, stealth = 0.95, damage = 11.5)]
+    #[sensors(radar, sonar, visual)]
+    #[armament(SuperMark48, forward = 24.25, side = -0.35, count = 3)]
+    #[armament(SuperMark48, forward = 24.15, side = 0.65, count = 3)]
+    #[armament(SuperMark48, forward = 23.6, side = 1.65, count = 2)]
+    #[armament(
+        SuperTomahawk,
+        forward = 35.0,
+        side = 2.0,
+        angle = 0,
+        count = 2,
+        symmetrical,
+        vertical,
+        hidden
+    )]
+    #[armament(
+        SuperTomahawk,
+        forward = 28.0,
+        side = 2.0,
+        angle = 0,
+        count = 2,
+        symmetrical,
+        vertical,
+        hidden
+    )]
+    #[armament(
+        SuperTomahawk,
+        forward = 21.0,
+        side = 2.0,
+        angle = 0,
+        count = 2,
+        symmetrical,
+        vertical,
+        hidden
+    )]
+    #[armament(SuperP700, forward = 10.0, side = 3.5, angle = 0, symmetrical, hidden)]
+    #[armament(Idas, forward = 27, side = -0.367675, count = 4, vertical, hidden)]
+    #[armament(
+        SuperTau2000,
+        forward = 17.4621,
+        side = 2.7,
+        angle = 90,
+        symmetrical,
+        hidden
+    )]
+    #[armament(
+        SuperTau2000,
+        forward = -7.68335,
+        side = 2.7,
+        angle = 90,
+        symmetrical,
+        hidden
+    )]
+    Type212B,
     #[info(
         label = "Type VII C",
         link = "https://en.wikipedia.org/wiki/Type_VII_submarine"
@@ -1525,10 +1595,7 @@ pub enum EntityType {
     #[size(length = 21.9, width = 5.1328)]
     #[props(range = 60)]
     Depositor,
-    #[info(
-        label = "DM2A4",
-        link = "https://en.wikipedia.org/wiki/DM2A4"
-    )]
+    #[info(label = "DM2A4", link = "https://en.wikipedia.org/wiki/DM2A4")]
     #[entity(Weapon, Torpedo, level = 4)]
     #[size(length = 6.6, width = 0.533)]
     #[props(speed = 25.7223, range = 50000, damage = 1.25)]
@@ -1625,6 +1692,12 @@ pub enum EntityType {
     #[props(speed = 28.2944, range = 38000, damage = 1.33)]
     #[sensors(sonar)]
     Mark48,
+    #[info(label = "Super Mark 48")]
+    #[entity(Weapon, Torpedo, level = 4)]
+    #[size(length = 5.8, width = 0.533)]
+    #[props(speed = 30.8664, range = 38000, damage = 3.9, lifespan = 180)]
+    #[sensors(sonar)]
+    SuperMark48,
     #[info(
         label = "Mark 54",
         link = "https://en.wikipedia.org/wiki/Mark_54_Lightweight_Torpedo"
@@ -1694,6 +1767,12 @@ pub enum EntityType {
     #[props(speed = 530.08, range = 625000)]
     #[sensors(radar)]
     P700,
+    #[info(label = "Super P-700 Granit")]
+    #[entity(Weapon, Missile, level = 4)]
+    #[size(length = 10, width = 2.96875)]
+    #[props(speed = 530.08, range = 625000, reload = 5, damage = 1.95)]
+    #[sensors(radar)]
+    SuperP700,
     #[info(label = "RBS-15", link = "https://en.wikipedia.org/wiki/RBS-15")]
     #[entity(Weapon, Missile, level = 3)]
     #[size(length = 4.33, width = 1.2516)]
@@ -1741,6 +1820,11 @@ pub enum EntityType {
     #[size(length = 1.250, width = 0.125)]
     #[props(speed = 10, lifespan = 15)]
     Tau2000,
+    #[info(label = "Super Tau 2000")]
+    #[entity(Decoy, Sonar, level = 4)]
+    #[size(length = 1.250, width = 0.125)]
+    #[props(speed = 10, lifespan = 15, reload = 5)]
+    SuperTau2000,
     #[info(label = "TC-2N", link = "https://en.wikipedia.org/wiki/Sky_Sword_II")]
     #[entity(Weapon, Sam, level = 4)]
     #[size(length = 3.694, width = 0.606)]
@@ -1756,6 +1840,12 @@ pub enum EntityType {
     #[props(speed = 245.872, range = 250000)]
     #[sensors(radar)]
     Tomahawk,
+    #[info(label = "Super Tomahawk")]
+    #[entity(Weapon, Missile, level = 5)]
+    #[size(length = 5.56, width = 2.60625)]
+    #[props(speed = 245.872, range = 250000, damage = 6.3)]
+    #[sensors(radar)]
+    SuperTomahawk,
     #[info(label = "Torped 45", link = "https://en.wikipedia.org/wiki/Torped_45")]
     #[entity(Weapon, Torpedo, level = 4)]
     #[size(length = 2.85, width = 0.4)]
@@ -1799,4 +1889,205 @@ pub enum EntityType {
     #[props(speed = 265.04, range = 540000)]
     #[sensors(radar)]
     Yj18,
+    #[info(label = "YJ-21", link = "https://en.wikipedia.org/wiki/YJ-21")]
+    #[entity(Weapon, Missile, level = 5)]
+    #[size(length = 8.1, width = 4.11328)]
+    #[props(speed = 265.04, range = 540000, damage = 1.0)]
+    #[sensors(radar)]
+    Yj21,
+    #[info(
+        label = "F-35C Lightning II",
+        link = "https://en.wikipedia.org/wiki/Lockheed_Martin_F-35_Lightning_II"
+    )]
+    #[entity(Aircraft, Plane, level = 9)]
+    #[size(length = 15.47, width = 12.34)]
+    #[props(speed = 450, range = 2200000)]
+    #[sensors(radar, visual)]
+    #[armament(Amv, forward = -1.0, side = 0.5, symmetrical)]
+    F35C,
+    #[info(
+        label = "E-2D Hawkeye",
+        link = "https://en.wikipedia.org/wiki/Northrop_Grumman_E-2_Hawkeye"
+    )]
+    #[entity(Aircraft, Plane, level = 7)]
+    #[size(length = 17.6, width = 24.56)]
+    #[props(speed = 140.0, range = 5000.0, lifespan = 40.0, reload = 10.0)]
+    #[sensors(radar, visual)]
+    #[armament(Amv, forward = -1.0, side = 1.0, symmetrical)]
+    E2D,
+    #[info(
+        label = "J-35 Flying Shark",
+        link = "https://en.wikipedia.org/wiki/Shenyang_FC-31"
+    )]
+    #[entity(Aircraft, Plane, level = 10)]
+    #[size(length = 25.9, width = 17.3)]
+    #[props(speed = 139.9, range = 5000.0, lifespan = 180.0)]
+    #[sensors(radar, visual)]
+    #[armament(Moskit, forward = -2.5, side = -1.6, angle = -2.5)]
+    J15,
+    #[info(
+        label = "MQ-25 Stingray",
+        link = "https://en.wikipedia.org/wiki/Boeing_MQ-25_Stingray"
+    )]
+    #[entity(Aircraft, Plane, level = 10)]
+    #[size(length = 15.5, width = 19.5)]
+    #[props(speed = 210, range = 2200000)]
+    #[sensors(radar, visual)]
+    #[armament(Jagm, forward = -0.5, side = 1.4, symmetrical)]
+    Mq25,
+    #[info(
+        label = "Gerald R. Ford",
+        link = "https://en.wikipedia.org/wiki/Gerald_R._Ford-class_aircraft_carrier"
+    )]
+    #[entity(Boat, Carrier, level = 11)]
+    #[size(length = 333.0, width = 40.8, draft = 12.0, mast = 76.0)]
+    #[props(speed = 15.434, stealth = 0.1)]
+    #[sensors(radar, sonar, visual)]
+    #[armament(F35C, forward = 100.0, side = 10.0, count = 1, symmetrical, external)]
+    #[armament(E2D, forward = 50.0, side = 15.0, symmetrical, external)]
+    #[armament(Essm, forward = 60.0, side = 14.0, count = 2, symmetrical, vertical)]
+    #[armament(Tomahawk, forward = -40.0, side = 16.0, angle = 30.0, count = 1, symmetrical, vertical)]
+    #[turret(_5InchMk45, forward = 90.0, side = 16.0, medium, azimuth_b = 30)]
+    #[turret(_5InchMk45, forward = -90.0, side = 16.0, angle = 180.0, medium, azimuth_b = 30)]
+    #[turret(Phalanx, forward = 70.0, side = -18.0, fast)]
+    #[exhaust(forward = 0.0, side = -20.0, symmetrical)]
+    #[exhaust(forward = -30.0, side = -20.0, symmetrical)]
+    GeraldRFord,
+    #[info(
+        label = "Type 004 Fujian",
+        link = "https://en.wikipedia.org/wiki/Type_003_aircraft_carrier"
+    )]
+    #[entity(Boat, Carrier, level = 12)]
+    #[size(length = 400.0, width = 76.0, draft = 10.0, mast = 80.0)]
+    #[props(speed = 30.8667, stealth = 0.5, damage = 3.72)]
+    #[sensors(radar, sonar, visual)]
+    #[armament(J15, forward = 68.0, side = 24.0, symmetrical, external)]
+    #[armament(J15, forward = 24.0, side = 26.0, symmetrical, external)]
+    #[armament(E2D, forward = -12.0, side = 28.0, symmetrical, external)]
+    #[armament(Ka25, forward = -95.0, side = -18.0, angle = 0.0, external)]
+    #[armament(Pl12, forward = 36.0, side = 12.0, count = 1, symmetrical, vertical)]
+    #[armament(Moskit, forward = -56.0, side = 14.0, angle = 25.0, symmetrical, hidden)]
+    #[turret(_5InchMk45, forward = 92.0, side = 18.0, medium, azimuth_b = 30)]
+    #[turret(Phalanx, forward = 62.0, side = -22.0, fast)]
+    #[exhaust(forward = 8.0, side = -28.0, symmetrical)]
+    #[exhaust(forward = -42.0, side = -28.0, symmetrical)]
+    Fujian,
+    #[info(
+        label = "USS Enterprise (CVN-80)",
+        link = "https://en.wikipedia.org/wiki/USS_Enterprise_(CVN-80)"
+    )]
+    #[entity(Boat, Carrier, level = 13)]
+    #[size(length = 332.0, width = 78.0, draft = 11.0, mast = 76.0)]
+    #[props(speed = 15.9, stealth = 0.12)]
+    #[sensors(radar, sonar, visual)]
+    #[armament(F35C, forward = 104.0, side = 12.0, symmetrical, external)]
+    #[armament(F35C, forward = 52.0, side = 15.0, symmetrical, external)]
+    #[armament(Mq25, forward = 18.0, side = -20.0, symmetrical, external)]
+    #[armament(E2D, forward = -22.0, side = 22.0, symmetrical, external)]
+    #[armament(Essm, forward = 58.0, side = 16.0, count = 2, symmetrical, vertical)]
+    #[armament(Tomahawk, forward = -42.0, side = 18.0, count = 2, symmetrical, vertical)]
+    #[turret(_5InchMk45, forward = 94.0, side = -18.0, medium, azimuth_b = 30)]
+    #[turret(Phalanx, forward = 74.0, side = 24.0, fast)]
+    #[exhaust(forward = 6.0, side = -24.0, symmetrical)]
+    #[exhaust(forward = -32.0, side = -24.0, symmetrical)]
+    EnterpriseCvn80,
+    #[info(
+        label = "Project 23000E Shtorm",
+        link = "https://en.wikipedia.org/wiki/Project_23000E_Shtorm"
+    )]
+    #[entity(Boat, Carrier, level = 14)]
+    #[size(length = 330.0, width = 77.0, draft = 11.5, mast = 78.0)]
+    #[props(speed = 15.2, stealth = 0.05, torpedo_resistance = 0.1)]
+    #[sensors(radar, sonar, visual)]
+    #[armament(J15, forward = 70.0, side = -24.0, symmetrical, external)]
+    #[armament(J15, forward = 20.0, side = -22.0, symmetrical, external)]
+    #[armament(Ka25, forward = -102.0, side = 16.0, angle = 0.0, external)]
+    #[armament(Pl12, forward = 44.0, side = 10.0, count = 2, symmetrical, vertical)]
+    #[armament(Moskit, forward = -60.0, side = 20.0, angle = 18.0, symmetrical, hidden)]
+    #[armament(S300, forward = 28.0, side = -14.0, count = 2, symmetrical, vertical)]
+    #[turret(Phalanx, forward = 78.0, side = 22.0, fast)]
+    #[turret(_5InchMk45, forward = -88.0, side = -20.0, angle = 180.0, medium, azimuth_b = 30)]
+    #[exhaust(forward = 12.0, side = 26.0, symmetrical)]
+    #[exhaust(forward = -34.0, side = 26.0, symmetrical)]
+    Project23000E,
+    #[info(
+        label = "Aquila Autonomous Carrier",
+        link = "https://en.wikipedia.org/wiki/Unmanned_combat_air_vehicle"
+    )]
+    #[entity(Boat, Carrier, level = 15)]
+    #[size(length = 345.0, width = 84.0, draft = 11.8, mast = 85.0)]
+    #[props(speed = 16.0, stealth = 0.18, torpedo_resistance = 0.12)]
+    #[sensors(radar, sonar, visual)]
+    #[armament(Mq25, forward = 96.0, side = 18.0, symmetrical, external)]
+    #[armament(Mq25, forward = 48.0, side = -18.0, symmetrical, external)]
+    #[armament(F35C, forward = 20.0, side = 24.0, symmetrical, external)]
+    #[armament(E2D, forward = -24.0, side = 26.0, symmetrical, external)]
+    #[armament(Essm, forward = 62.0, side = 20.0, count = 2, symmetrical, vertical)]
+    #[armament(Jagm, forward = -44.0, side = 14.0, count = 2, symmetrical, vertical)]
+    #[turret(Phalanx, forward = 82.0, side = -24.0, fast)]
+    #[turret(_5InchMk45, forward = -92.0, side = 22.0, angle = 180.0, medium, azimuth_b = 30)]
+    #[exhaust(forward = 14.0, side = -30.0, symmetrical)]
+    #[exhaust(forward = -38.0, side = -30.0, symmetrical)]
+    Aquila,
+    #[info(
+        label = "5-inch Mk45",
+        link = "https://en.wikipedia.org/wiki/5-inch/54_caliber_gun"
+    )]
+    #[entity(Turret, Gun)]
+    #[size(length = 8.2, width = 3.1)]
+    #[offset(forward = 1.5)]
+    #[armament(_127X54MmR, forward = 2.0)]
+    _5InchMk45,
+    #[info(
+        label = "Phalanx CIWS",
+        link = "https://en.wikipedia.org/wiki/Phalanx_CIWS"
+    )]
+    #[entity(Turret, Gun)]
+    #[size(length = 4.5, width = 2.5)]
+    #[offset(forward = 0.5)]
+    #[armament(_20X102MmR, count = 10, hidden)]
+    Phalanx,
+    #[info(label = "127 x 54 mmR")]
+    #[entity(Weapon, Shell)]
+    #[size(length = 5.0, width = 0.127)]
+    #[props(speed = 787.0, range = 25000.0, damage = 1.24)]
+    _127X54MmR,
+    #[info(label = "20 x 102 mmR")]
+    #[entity(Weapon, Shell)]
+    #[size(length = 1.5, width = 0.02)]
+    #[props(speed = 787.0, range = 2000.0, damage = 0.87)]
+    _20X102MmR,
+    #[info(
+        label = "AMRAAM",
+        link = "https://en.wikipedia.org/wiki/AIM-120_AMRAAM"
+    )]
+    #[entity(Weapon, Missile, level = 7)]
+    #[size(length = 3.7, width = 0.63)]
+    #[props(speed = 1000.0, range = 120000.0, damage = 7.56)]
+    #[sensors(radar)]
+    Amv,
+    #[info(label = "PL-12", link = "https://en.wikipedia.org/wiki/PL-12")]
+    #[entity(Weapon, Sam, level = 11)]
+    #[size(length = 2.5, width = 0.5)]
+    #[props(speed = 1000.0, range = 50000.0, lifespan = 4.9, reload = 5.0)]
+    #[sensors(radar)]
+    Pl12,
+    #[info(
+        label = "AGM-179 JAGM",
+        link = "https://en.wikipedia.org/wiki/AGM-179_JAGM"
+    )]
+    #[entity(Weapon, Missile, level = 15)]
+    #[size(length = 1.8, width = 0.18)]
+    #[props(speed = 1000, range = 8000)]
+    #[sensors(radar)]
+    Jagm,
+    #[info(
+        label = "P-270 Moskit",
+        link = "https://en.wikipedia.org/wiki/P-270_Moskit"
+    )]
+    #[entity(Weapon, Missile, level = 9)]
+    #[size(length = 9.0, width = 0.8)]
+    #[props(speed = 1000.0, range = 10000.0, lifespan = 10.0, damage = 3.39)]
+    #[sensors(radar)]
+    Moskit,
 }

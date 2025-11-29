@@ -1,2 +1,2 @@
 # Description
-Mk48.io ist ein online Multiplayer Schiff Combat Spiel, erstellt von Softbear Studios. Das ziel ist es, dein Schiff, mit dem sammeln von Kisten und dem sinkenn von anderen Schiffen, upzuleveln. Es gibt [# Schiffe](/ships/) und 9 Waffen die du wählen kannst. Und das verteilt auf [# immer mächtiger werdende levels](/levels/)
+Mk48.io ist ein online Multiplayer Schiff-Combat-Spiel, erstellt von Softbear Studios. Das Ziel ist es, dein Schiff durch das Sammeln von Kisten und das Versenken anderer Schiffe aufzuleveln. Es gibt [# Schiffe](/ships/) und [#](weapons) Waffentypen zur Auswahl, verteilt auf [# immer mächtiger werdende Levels](/levels/).

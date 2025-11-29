@@ -23,9 +23,9 @@ use std::time::{Duration, Instant};
 
 // Scale of terrain aka meters per pixel.
 pub const SCALE: f32 = 25.0;
+const BASE_SIZE: usize = 1 << 10;
 // Size of whole terrain.
-// Must be a power of 2.
-pub const SIZE: usize = (1 << 10) * crate::world::SIZE;
+pub const SIZE: usize = BASE_SIZE * crate::world::SIZE_FACTOR;
 // Offset to convert between signed coordinates to unsigned.
 const OFFSET: isize = (SIZE / 2) as isize;
 // Position of arctic biome in terrain y coordinate.
@@ -376,6 +376,11 @@ impl Terrain {
     /// constant.
     pub fn max_world_radius() -> f32 {
         (SIZE / 2) as f32 * SCALE
+    }
+
+    /// Returns the maximum world radius for the baseline map size.
+    pub fn base_max_world_radius() -> f32 {
+        (BASE_SIZE / 2) as f32 * SCALE
     }
 
     /// Returns a mutable reference to a chunk.

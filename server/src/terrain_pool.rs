@@ -5,6 +5,7 @@ use crate::{noise::noise_generator, world::World};
 use common::{
     entity::EntityType,
     terrain::{ChunkId, Coord, Terrain},
+    world,
 };
 use kodiak_server::gen_radius;
 use kodiak_server::rand::{prelude::IteratorRandom, thread_rng};
@@ -19,7 +20,7 @@ static POOL: Mutex<(VecDeque<Terrain>, Option<Instant>)> = Mutex::new((VecDeque:
 /// Gets a terrain that, with any luck, is partially generated already.
 pub fn new_terrain() -> Terrain {
     let mut pool = POOL.lock().unwrap();
-    while pool.0.len() < 3 {
+    while pool.0.len() < world::TERRAIN_POOL_MIN {
         pool.0.push_back(Terrain::with_generator(noise_generator));
     }
     let ret = pool.0.pop_front().unwrap();

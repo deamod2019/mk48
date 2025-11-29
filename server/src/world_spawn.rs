@@ -18,13 +18,6 @@ use kodiak_server::rand::{thread_rng, Rng};
 use std::time::Instant;
 
 impl World {
-    /// Target square meters of world per square meter of player vision.
-    pub const BOAT_VISUAL_OVERLAP: f32 = 0.32;
-    /// Target density of crates (per square meter).
-    const CRATE_DENSITY: f32 = 1.0 / 30000.0;
-    /// Target density of obstacles (per square meter).
-    const OBSTACLE_DENSITY: f32 = 1.0 / 1000000.0;
-
     /// spawn_here_or_nearby spawns an entity, adjusting it's position and/or rotation until
     /// it can spawn without colliding with world objects.
     ///
@@ -268,32 +261,44 @@ impl World {
         true
     }
 
-    /// Spawn basic entities (crates, oil platforms) to maintain their densities.
+    /// Spawn basic entities (crates, oil platforms, HQs) to maintain their densities.
     pub fn spawn_statics(&mut self, ticks: Ticks) {
         let crate_count = self.arena.count(EntityType::Crate);
-        let platform_count =
-            self.arena.count(EntityType::OilPlatform) + self.arena.count(EntityType::Hq);
+        let oil_count = self.arena.count(EntityType::OilPlatform);
+        let hq_count = self.arena.count(EntityType::Hq);
 
         self.spawn_static_amount(
             |_| Some(EntityType::Crate),
             crate_count,
-            self.target_count(Self::CRATE_DENSITY),
+            self.target_count(common::world::CRATE_DENSITY),
             ticks.0 as usize * 150,
+        );
+
+        let mut rng_oil = thread_rng();
+        self.spawn_static_amount(
+            move |position| {
+                if position.y < common::world::ARCTIC && rng_oil.gen_bool(0.2) {
+                    Some(EntityType::OilPlatform)
+                } else {
+                    // Fail, to bias against ocean spawns, in favor of arctic.
+                    None
+                }
+            },
+            oil_count,
+            self.target_count(common::world::OIL_PLATFORM_DENSITY),
+            ticks.0 as usize * 2,
         );
 
         self.spawn_static_amount(
             |position| {
-                Some(if position.y >= common::world::ARCTIC + 300.0 {
-                    EntityType::Hq
-                } else if position.y < common::world::ARCTIC && thread_rng().gen_bool(0.2) {
-                    EntityType::OilPlatform
+                if position.y >= common::world::ARCTIC + 300.0 {
+                    Some(EntityType::Hq)
                 } else {
-                    // Fail, to bias against ocean spawns, in favor of arctic.
-                    return None;
-                })
+                    None
+                }
             },
-            platform_count,
-            self.target_count(Self::OBSTACLE_DENSITY),
+            hq_count,
+            self.target_count(common::world::HQ_DENSITY),
             ticks.0 as usize * 2,
         );
     }

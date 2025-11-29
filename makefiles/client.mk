@@ -15,7 +15,9 @@ clean: remove_phrases
 
 debug:
 	trunk build $(TRUNK_OPTS) index.dev.html
-	mv dist/index.dev.html dist/index.html
+	@if [ -f dist/index.dev.html ]; then \
+		mv dist/index.dev.html dist/index.html; \
+	fi
 
 features:
 	clear

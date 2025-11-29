@@ -5,14 +5,46 @@ use crate::entity::EntitySubKind;
 use crate::entity::EntityType;
 use kodiak_common::glam::{vec2, Vec2};
 
-/// For testing larger world sizes.
-pub const SIZE: usize = 1;
+/// Discrete size multiplier (powers of two) applied to backing terrain/sector grids.
+pub const SIZE_FACTOR: usize = if cfg!(feature = "large-map") { 2 } else { 1 };
+
+/// Effective world radius multiplier relative to the classic map.
+pub const WORLD_RADIUS_SCALE: f32 = if cfg!(feature = "large-map") {
+    1.5
+} else {
+    1.0
+};
 
 /// Everything with a y coordinate above this is in the arctic biome.
 pub const ARCTIC: f32 = 1250.0;
 
 /// Everything with a y coordinate below this is in the tropics biome.
 pub const TROPICS: f32 = -2250.0;
+
+/// Target square meters of world per square meter of player vision.
+pub const BOAT_VISUAL_OVERLAP: f32 = 0.32;
+
+/// Target density of crates (per square meter).
+pub const CRATE_DENSITY: f32 = 1.0 / 30000.0;
+
+/// Target density of HQ structures (per square meter).
+pub const HQ_DENSITY: f32 = 1.0 / 1_000_000.0;
+
+/// Target density of oil platforms (per square meter), tuned per world size.
+pub const OIL_PLATFORM_DENSITY: f32 = if cfg!(feature = "large-map") {
+    1.3 / 1_000_000.0
+} else {
+    1.0 / 1_000_000.0
+};
+
+/// Minimum number of pre-generated terrain chunks to keep in the pool.
+pub const TERRAIN_POOL_MIN: usize = if cfg!(feature = "large-map") { 5 } else { 3 };
+
+/// Number of top-scoring bots considered when forming alliances.
+pub const BOT_ALLIANCE_CANDIDATE_COUNT: usize = if cfg!(feature = "large-map") { 12 } else { 10 };
+
+/// Target number of bots to include in each alliance.
+pub const BOT_ALLIANCE_MEMBER_COUNT: usize = if cfg!(feature = "large-map") { 6 } else { 5 };
 
 // TODO: Would it make more sense to represent areas as [`Range<f32>`]?
 

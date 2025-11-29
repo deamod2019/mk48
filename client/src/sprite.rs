@@ -122,11 +122,35 @@ impl SpriteLayer {
         altitude: f32,
         height: f32,
     ) {
+        let fallback = || {
+            self.sheet
+                .sprites
+                .get("Essex")
+                .expect("fallback sprite must exist")
+        };
+
         let sprite = if let Some(frame) = frame {
-            let animation = &self.sheet.animations.get(sprite).unwrap();
-            &animation[frame]
+            match self.sheet.animations.get(sprite) {
+                Some(animation) => animation.get(frame).unwrap_or_else(|| {
+                    web_sys::console::warn_1(
+                        &format!("missing animation frame {} for {}", frame, sprite).into(),
+                    );
+                    fallback()
+                }),
+                None => {
+                    web_sys::console::warn_1(
+                        &format!("missing animation entry for {}", sprite).into(),
+                    );
+                    fallback()
+                }
+            }
         } else {
-            self.sheet.sprites.get(sprite).expect(sprite)
+            self.sheet.sprites.get(sprite).unwrap_or_else(|| {
+                web_sys::console::warn_1(
+                    &format!("missing render sprite entry for {}", sprite).into(),
+                );
+                fallback()
+            })
         };
 
         // TODO make sprites and entities have same aspect ratio.

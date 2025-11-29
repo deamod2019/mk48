@@ -87,12 +87,16 @@ impl World {
     /// Returns the eventual size of the world, assuming it is nudged in the direction
     /// of meeting the target visual overlap.
     pub fn target_radius(total_visual_area: f32) -> f32 {
-        (total_visual_area * Self::BOAT_VISUAL_OVERLAP / std::f32::consts::PI)
+        (total_visual_area * common::world::BOAT_VISUAL_OVERLAP / std::f32::consts::PI)
             .sqrt()
             .clamp(1000.0, Self::max_radius())
     }
 
     fn max_radius() -> f32 {
-        Entities::max_world_radius().min(Terrain::max_world_radius())
+        let base_cap = Entities::base_max_world_radius().min(Terrain::base_max_world_radius());
+        let scaled_cap = base_cap * common::world::WORLD_RADIUS_SCALE;
+        Entities::max_world_radius()
+            .min(Terrain::max_world_radius())
+            .min(scaled_cap)
     }
 }

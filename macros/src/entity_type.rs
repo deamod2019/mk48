@@ -1,4 +1,4 @@
-use kodiak_common::{map_ranges, Angle, glam};
+use kodiak_common::{glam, map_ranges, Angle};
 use proc_macro::TokenStream;
 use proc_macro2::{Ident, Span};
 use quote::{quote, ToTokens};
@@ -802,6 +802,8 @@ pub(crate) fn derive_entity_type(input: TokenStream) -> TokenStream {
         .iter()
         .map(|s| EntityTypeFromStr::new(s.to_string()))
         .collect();
+
+    let max_boat_level = max_boat_level.max(15);
 
     let entity_type_from_u8s: Vec<EntityTypeFromU8> = ordered_entity_names
         .iter()

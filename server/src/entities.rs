@@ -10,7 +10,8 @@ use maybe_parallel_iterator::{
 use std::convert::{TryFrom, TryInto};
 use std::ops::{Index, IndexMut, RangeInclusive};
 
-const SIZE: usize = 32 * common::world::SIZE;
+const BASE_SIZE: usize = 32;
+const SIZE: usize = BASE_SIZE * common::world::SIZE_FACTOR;
 const SCALE: f32 = 800.0;
 
 /// An efficient collection of entities.
@@ -141,6 +142,11 @@ impl Entities {
     pub fn max_world_radius() -> f32 {
         // TODO: Shouldn't need "- 1", but crashes otherwise.
         ((SIZE - 1) / 2) as f32 * SCALE
+    }
+
+    /// Returns the maximum world radius for the baseline map size.
+    pub fn base_max_world_radius() -> f32 {
+        ((BASE_SIZE - 1) / 2) as f32 * SCALE
     }
 
     fn get_sector(&self, sector_id: SectorId) -> &Sector {

@@ -36,6 +36,7 @@ pub struct TeamData<G: ArenaService> {
     pub members: OrderedSet<PlayerId>,
     /// In order of request. They are never reordered.
     joiners: OrderedSet<PlayerId>,
+    pub(crate) bot_alliance: bool,
     _spooky: PhantomData<G>,
 }
 
@@ -46,6 +47,7 @@ impl<G: ArenaService> TeamData<G> {
             name,
             members: OrderedSet::new_with_one(captain),
             joiners: OrderedSet::new(),
+            bot_alliance: false,
             _spooky: PhantomData,
         }
     }
@@ -456,7 +458,7 @@ impl<G: ArenaService> TeamRepo<G> {
             .get_mut(&join_team_id)
             .ok_or("nonexistent team")?;
 
-        if join_team.is_closed() {
+        if join_team.bot_alliance || join_team.is_closed() {
             return Err("team is closed to requests");
         }
 
@@ -529,11 +531,20 @@ impl<G: ArenaService> TeamRepo<G> {
     fn compute_team_dtos(&self, players: &PlayerTupleRepo) -> Vec<TeamDto> {
         self.teams
             .iter()
-            .map(|(&team_id, team_data)| TeamDto {
-                team_id,
-                name: team_data.name,
-                full: team_data.is_full(players.real_players_live),
-                closed: team_data.is_closed(),
+            .map(|(&team_id, team_data)| {
+                let mut dto = TeamDto {
+                    team_id,
+                    name: team_data.name,
+                    full: team_data.is_full(players.real_players_live),
+                    closed: team_data.is_closed(),
+                };
+
+                if team_data.bot_alliance {
+                    dto.full = true;
+                    dto.closed = true;
+                }
+
+                dto
             })
             .collect()
     }
@@ -554,6 +565,69 @@ impl<G: ArenaService> TeamRepo<G> {
         } else {
             None
         }
+    }
+
+    pub(crate) fn force_create_team(
+        &mut self,
+        captain_id: PlayerId,
+        team_name: TeamName,
+        players: &PlayerTupleRepo,
+        bot_alliance: bool,
+    ) -> Option<TeamId> {
+        let captain = players.borrow_player_mut(captain_id)?;
+
+        if captain.team_id().is_some() || !captain.is_alive() {
+            return None;
+        }
+
+        let mut team_data = TeamData::new(team_name, captain_id);
+        team_data.bot_alliance = bot_alliance;
+
+        let team_id = loop {
+            let team_id = TeamId(thread_rng().gen());
+            if let Entry::Vacant(entry) = self.teams.entry(team_id) {
+                entry.insert(team_data);
+                break team_id;
+            }
+        };
+
+        self.assign_team_and_cancel_joins(captain, team_id);
+        Some(team_id)
+    }
+
+    pub(crate) fn force_add_member(
+        &mut self,
+        team_id: TeamId,
+        member_id: PlayerId,
+        players: &PlayerTupleRepo,
+    ) -> bool {
+        let team = match self.teams.get_mut(&team_id) {
+            Some(team) => team,
+            None => return false,
+        };
+
+        if team.members.contains(member_id) {
+            return true;
+        }
+
+        let player = match players.borrow_player_mut(member_id) {
+            Some(player) => player,
+            None => return false,
+        };
+        if player.team_id().is_some() || !player.is_alive() {
+            return false;
+        }
+
+        team.members.insert_back(member_id);
+        self.assign_team_and_cancel_joins(player, team_id);
+        true
+    }
+
+    pub(crate) fn is_bot_alliance(&self, team_id: TeamId) -> bool {
+        self.teams
+            .get(&team_id)
+            .map(|team| team.bot_alliance)
+            .unwrap_or(false)
     }
 
     /// Return delta in members, joiners, and joins for a given player.
